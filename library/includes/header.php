@@ -33,6 +33,26 @@
                         <ul id="menu-top" class="nav navbar-nav navbar-right">
                             <li><a href="dashboard.php" class="menu-top-active">DASHBOARD</a></li>
                             <li><a href="issued-books.php">Issued Books</a></li>
+                            <li>
+                                <a href="#" class="dropdown-toggle" id="categoryDropdown" data-toggle="dropdown"> Categories <i class="fa fa-angle-down"></i></a>
+                                <ul class="dropdown-menu" role="menu" aria-labelledby="categoryDropdown">
+                                    <?php 
+                                    include('config.php');
+                                    $sql = "SELECT * FROM tblcategory WHERE Status=1 ORDER BY CategoryName";
+                                    $query = $dbh->prepare($sql);
+                                    $query->execute();
+                                    $categories = $query->fetchAll(PDO::FETCH_OBJ);
+                                    
+                                    if($query->rowCount() > 0) {
+                                        foreach($categories as $category) {
+                                            echo '<li role="presentation"><a role="menuitem" tabindex="-1" href="listed-books.php?category='.htmlentities($category->id).'">'.htmlentities($category->CategoryName).'</a></li>';
+                                        }
+                                    } else {
+                                        echo '<li role="presentation"><a role="menuitem" tabindex="-1" href="#">No Categories Available</a></li>';
+                                    }
+                                    ?>
+                                </ul>
+                            </li>
                              <li>
                                 <a href="#" class="dropdown-toggle" id="ddlmenuItem" data-toggle="dropdown"> Account <i class="fa fa-angle-down"></i></a>
                                 <ul class="dropdown-menu" role="menu" aria-labelledby="ddlmenuItem">
