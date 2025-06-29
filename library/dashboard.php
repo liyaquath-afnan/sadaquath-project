@@ -38,6 +38,42 @@ else{?>
                             </div>
 
         </div>
+
+        <!-- Category Dropdown Section -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h4>Browse Books by Category</h4>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-group">
+                            <label for="categorySelect">Select Category:</label>
+                            <select class="form-control" id="categorySelect" name="categorySelect" onchange="filterByCategory()">
+                                <option value="">-- Select a Category --</option>
+                                <?php 
+                                $sql = "SELECT * FROM tblcategory WHERE Status=1 ORDER BY CategoryName";
+                                $query = $dbh->prepare($sql);
+                                $query->execute();
+                                $categories = $query->fetchAll(PDO::FETCH_OBJ);
+                                
+                                if($query->rowCount() > 0) {
+                                    foreach($categories as $category) {
+                                        echo '<option value="'.htmlentities($category->id).'">'.htmlentities($category->CategoryName).'</option>';
+                                    }
+                                }
+                                ?>
+                            </select>
+                        </div>
+                        <div id="categoryInfo" style="margin-top: 15px; display: none;">
+                            <div class="alert alert-info">
+                                <strong>Selected Category:</strong> <span id="selectedCategoryName"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
              
              <div class="row">
 
@@ -110,8 +146,32 @@ Total Issued Books
     <script src="assets/js/jquery-1.10.2.js"></script>
     <!-- BOOTSTRAP SCRIPTS  -->
     <script src="assets/js/bootstrap.js"></script>
-      <!-- CUSTOM SCRIPTS  -->
+    <!-- CUSTOM SCRIPTS  -->
     <script src="assets/js/custom.js"></script>
+    
+    <script>
+    function filterByCategory() {
+        var select = document.getElementById('categorySelect');
+        var categoryInfo = document.getElementById('categoryInfo');
+        var categoryName = document.getElementById('selectedCategoryName');
+        
+        if (select.value !== '') {
+            var selectedText = select.options[select.selectedIndex].text;
+            categoryName.textContent = selectedText;
+            categoryInfo.style.display = 'block';
+            
+            // You can add additional functionality here, such as:
+            // - Redirect to a filtered books page
+            // - Make an AJAX call to load books for this category
+            // - Show/hide book sections based on category
+            
+            // Example: Redirect to listed-books.php with category parameter
+            // window.location.href = 'listed-books.php?category=' + select.value;
+        } else {
+            categoryInfo.style.display = 'none';
+        }
+    }
+    </script>
 </body>
 </html>
 <?php } ?>
