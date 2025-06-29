@@ -39,7 +39,23 @@ else{
          <div class="container">
         <div class="row pad-botm">
             <div class="col-md-12">
-                <h4 class="header-line">Manage Issued Books</h4>
+                <?php 
+                $categoryFilter = '';
+                $categoryName = 'All Books';
+                if(isset($_GET['category']) && !empty($_GET['category'])) {
+                    $categoryId = $_GET['category'];
+                    // Get category name for display
+                    $catSql = "SELECT CategoryName FROM tblcategory WHERE id = :catid";
+                    $catQuery = $dbh->prepare($catSql);
+                    $catQuery->bindParam(':catid', $categoryId, PDO::PARAM_STR);
+                    $catQuery->execute();
+                    $catResult = $catQuery->fetch(PDO::FETCH_OBJ);
+                    if($catResult) {
+                        $categoryName = $catResult->CategoryName;
+                    }
+                }
+                ?>
+                <h4 class="header-line">Books Listed - <?php echo htmlentities($categoryName); ?></h4>
     </div>
     
 
@@ -48,21 +64,35 @@ else{
                     <!-- Advanced Tables -->
                     <div class="panel panel-default">
                         <div class="panel-heading">
-                          Issued Books 
+                          <?php echo htmlentities($categoryName); ?> 
                         </div>
                         <div class="panel-body">
                        
 
-<?php $sql = "SELECT tblbooks.BookName,tblcategory.CategoryName,tblauthors.AuthorName,tblbooks.ISBNNumber,tblbooks.BookPrice,tblbooks.id as bookid,tblbooks.bookImage,tblbooks.isIssued,tblbooks.bookQty,  
+<?php 
+// Build SQL query with optional category filter
+$sql = "SELECT tblbooks.BookName,tblcategory.CategoryName,tblauthors.AuthorName,tblbooks.ISBNNumber,tblbooks.BookPrice,tblbooks.id as bookid,tblbooks.bookImage,tblbooks.isIssued,tblbooks.bookQty,  
                COUNT(tblissuedbookdetails.id) AS issuedBooks,
-   COUNT(tblissuedbookdetails.RetrunStatus) AS returnedbook
-
+               COUNT(tblissuedbookdetails.RetrunStatus) AS returnedbook
         FROM tblbooks
         LEFT JOIN tblissuedbookdetails ON tblissuedbookdetails.BookId = tblbooks.id
         LEFT JOIN tblauthors ON tblauthors.id = tblbooks.AuthorId
-        Left join tblcategory on tblcategory.id=tblbooks.CatId
-        GROUP BY tblbooks.id";
-$query = $dbh -> prepare($sql);
+        LEFT JOIN tblcategory ON tblcategory.id = tblbooks.CatId";
+
+// Add WHERE clause if category is selected
+if(isset($_GET['category']) && !empty($_GET['category'])) {
+    $sql .= " WHERE tblbooks.CatId = :categoryId";
+}
+
+$sql .= " GROUP BY tblbooks.id";
+
+$query = $dbh->prepare($sql);
+
+// Bind category parameter if it exists
+if(isset($_GET['category']) && !empty($_GET['category'])) {
+    $query->bindParam(':categoryId', $_GET['category'], PDO::PARAM_STR);
+}
+
 $query->execute();
 $results=$query->fetchAll(PDO::FETCH_OBJ);
 $cnt=1;
@@ -108,7 +138,16 @@ foreach($results as $result)
                             </div>
            
 
-                                <?php $cnt=$cnt+1;}} ?>  
+                                <?php $cnt=$cnt+1;}} else { ?>
+                                    <div class="col-md-12">
+                                        <div class="alert alert-info text-center">
+                                            <h4>No books found<?php if(isset($_GET['category']) && !empty($_GET['category'])) { echo ' in this category'; } ?>!</h4>
+                                            <?php if(isset($_GET['category']) && !empty($_GET['category'])) { ?>
+                                                <p><a href="listed-books.php" class="btn btn-primary">View All Books</a></p>
+                                            <?php } ?>
+                                        </div>
+                                    </div>
+                                <?php } ?>  
                       
                             
                         </div>
